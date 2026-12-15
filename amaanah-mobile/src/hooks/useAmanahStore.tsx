@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
-import { localStorageAdapter } from '../storage/localStorage';
+import { appStorage } from '../storage/appStorage';
 import type { AmanahActions, AmanahState } from '../types';
 
 const STORAGE_KEY = 'amanah:v1';
@@ -45,7 +45,7 @@ function restoreState(value: string): AmanahState {
 }
 
 function persistState(state: AmanahState): void {
-  localStorageAdapter.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => undefined);
+  appStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => undefined);
 }
 
 export const useAmanahStore = create<AmanahStore>((set: SetAmanahStore) => ({
@@ -53,7 +53,7 @@ export const useAmanahStore = create<AmanahStore>((set: SetAmanahStore) => ({
   ready: false,
   hydrate: async () => {
     try {
-      const value = await localStorageAdapter.getItem(STORAGE_KEY);
+      const value = await appStorage.getItem(STORAGE_KEY);
 
       set({ state: value ? restoreState(value) : initialState, ready: true });
     } catch {

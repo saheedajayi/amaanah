@@ -1,34 +1,12 @@
-type StorageLike = {
-  readonly getItem: (key: string) => string | null;
-  readonly setItem: (key: string, value: string) => void;
-};
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const memory = new Map<string, string>();
-
-function getWebStorage(): StorageLike | undefined {
-  const globalWithStorage = globalThis as typeof globalThis & { readonly localStorage?: StorageLike };
-
-  return globalWithStorage.localStorage;
-}
-
-export const localStorageAdapter = {
-  async getItem(key: string): Promise<string | null> {
-    const storage = getWebStorage();
-
-    if (storage) {
-      return storage.getItem(key);
-    }
-
-    return memory.get(key) ?? null;
+// AsyncStorage persists to disk on iOS and Android and falls back to
+// window.localStorage on web, so saved history survives app restarts everywhere.
+export const appStorage = {
+  getItem(key: string): Promise<string | null> {
+    return AsyncStorage.getItem(key);
   },
-  async setItem(key: string, value: string): Promise<void> {
-    const storage = getWebStorage();
-
-    if (storage) {
-      storage.setItem(key, value);
-      return;
-    }
-
-    memory.set(key, value);
+  setItem(key: string, value: string): Promise<void> {
+    return AsyncStorage.setItem(key, value);
   },
 };
